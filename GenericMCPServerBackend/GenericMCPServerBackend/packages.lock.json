@@ -112,6 +112,16 @@
           "Newtonsoft.Json": "13.0.3"
         }
       },
+      "prometheus-net": {
+        "type": "Direct",
+        "requested": "[8.2.1, 8.2.1]",
+        "resolved": "8.2.1",
+        "contentHash": "3wVgdEPOCBF752s2xps5T+VH+c9mJK8S8GKEDg49084P6JZMumTZI5Te6aJ9MQpX0sx7om6JOnBpIi7ZBmmiDQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Http": "3.1.0",
+          "Microsoft.Extensions.ObjectPool": "7.0.0"
+        }
+      },
       "prometheus-net.AspNetCore": {
         "type": "Direct",
         "requested": "[8.2.1, 8.2.1]",
@@ -433,15 +443,6 @@
           "NSwag.Generation": "14.8.0",
           "Namotion.Reflection": "3.5.1",
           "Newtonsoft.Json": "13.0.3"
-        }
-      },
-      "prometheus-net": {
-        "type": "Transitive",
-        "resolved": "8.2.1",
-        "contentHash": "3wVgdEPOCBF752s2xps5T+VH+c9mJK8S8GKEDg49084P6JZMumTZI5Te6aJ9MQpX0sx7om6JOnBpIi7ZBmmiDQ==",
-        "dependencies": {
-          "Microsoft.Extensions.Http": "3.1.0",
-          "Microsoft.Extensions.ObjectPool": "7.0.0"
         }
       },
       "Sprache": {

@@ -113,6 +113,13 @@ namespace GenericMCPServerBackend.Core.Services
         private readonly ConcurrentDictionary<string, object> _LogLocks = new ConcurrentDictionary<string, object>(StringComparer.Ordinal);
 
         /// <summary>
+        /// How often every declared tool was called and when that happened the last time, keyed by the declaration of
+        /// the tool. It is filled once in the constructor and never changed afterwards, so reading it needs no lock;
+        /// every entry locks itself when it is counted.
+        /// </summary>
+        private readonly IReadOnlyDictionary<ToolDefinition, ToolCallCounter> _ToolCallCounters;
+
+        /// <summary>
         /// Creates the business-logic for the tools which are declared in the given file, without the administration
         /// of clients, roles and tokens. This is what a testcase which is only about the tools uses; the server itself
         /// uses the constructor below, because it needs both.
@@ -165,6 +172,43 @@ namespace GenericMCPServerBackend.Core.Services
             this._AdminTokenService = adminTokenService;
             this._TimeService = timeService;
             this._LogFolder = logFolder;
+            this._ToolCallCounters = this._MCPServers.SelectMany(mcpServer => mcpServer.Tools.Select(tool => new ToolCallCounter(mcpServer.UrlNamespace, tool))).ToDictionary(counter => counter.Definition);
+        }
+
+        /// <summary>
+        /// Counts the calls of one declared tool.
+        /// </summary>
+        private sealed class ToolCallCounter
+        {
+            private readonly object _Lock = new object();
+            private readonly string _UrlNamespace;
+            private long _AmountOfCalls = 0;
+            private DateTime? _LastCallInUTC = null;
+
+            public ToolCallCounter(string urlNamespace, ToolDefinition definition)
+            {
+                this._UrlNamespace = urlNamespace;
+                this.Definition = definition;
+            }
+
+            public ToolDefinition Definition { get; }
+
+            public void RegisterCall(DateTime pointInTimeInUTC)
+            {
+                lock (this._Lock)
+                {
+                    this._AmountOfCalls++;
+                    this._LastCallInUTC = pointInTimeInUTC;
+                }
+            }
+
+            public ToolCallStatistic GetStatistic()
+            {
+                lock (this._Lock)
+                {
+                    return new ToolCallStatistic(this._UrlNamespace, this.Definition.ToolName, this._AmountOfCalls, this._LastCallInUTC);
+                }
+            }
         }
 
         /// <summary>
@@ -409,6 +453,8 @@ namespace GenericMCPServerBackend.Core.Services
             {
                 throw new KeyNotFoundException($"The mcp-server \"{urlNamespace}\" declares no tool with the name \"{toolName}\".");
             }
+            // The call is counted before the tool runs, so that a call which fails or which is cancelled counts as well.
+            this._ToolCallCounters[definition].RegisterCall(this.GetCurrentTimeInUTC());
             // The type was already checked while the declarations were read, so it is known to be one of the possible
             // ones here.
             ToolTypes.TryParse(definition.Type, out ToolType type);
@@ -417,6 +463,21 @@ namespace GenericMCPServerBackend.Core.Services
                 return this._WebRequestService.Run(definition, arguments, cancellationToken);
             }
             return this.RunScript(definition, type, arguments, cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public IReadOnlyList<ToolCallStatistic> GetToolCallStatistics()
+        {
+            return this._ToolCallCounters.Values.Select(counter => counter.GetStatistic()).ToList();
+        }
+
+        /// <summary>
+        /// The current point in time. A testcase which is not about the time constructs this service without a
+        /// time-service, so the clock of the system is used then.
+        /// </summary>
+        private DateTime GetCurrentTimeInUTC()
+        {
+            return (this._TimeService?.GetCurrentTimeInUTCAsDateTimeOffset() ?? DateTimeOffset.UtcNow).UtcDateTime;
         }
 
         /// <summary>
@@ -624,7 +685,7 @@ namespace GenericMCPServerBackend.Core.Services
             {
                 Directory.CreateDirectory(this._LogFolder);
                 string file = Path.Combine(this._LogFolder, SanitizeFileName(definition.Name) + ".log");
-                DateTime now = (this._TimeService?.GetCurrentTimeInUTCAsDateTimeOffset() ?? DateTimeOffset.UtcNow).UtcDateTime;
+                DateTime now = this.GetCurrentTimeInUTC();
                 StringBuilder entry = new StringBuilder();
                 entry.Append('[').Append(now.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture)).Append("] call: ").Append(DescribeInvocation(startInfo)).Append('\n');
                 if (exitCode.HasValue)

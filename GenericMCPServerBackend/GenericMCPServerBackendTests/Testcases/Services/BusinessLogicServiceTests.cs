@@ -1,10 +1,13 @@
 using GenericMCPServerBackend.Core.Model;
 using GenericMCPServerBackend.Core.Services;
 using GenericMCPServerBackend.Tests.TestUtilities;
+using GRYLibrary.Core.APIServer.Services.Interfaces;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -317,6 +320,51 @@ sys.stdout.write(sys.executable)
 
                 // assert
                 StringAssert.Contains(exception.Message, "the value must not be fail");
+            }
+            finally
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+
+        /// <remarks>
+        /// A failed call counts as well: the statistic states how often a tool was asked for and not how often it
+        /// succeeded. A tool which was not called yet is part of the statistic all the same, with no point in time.
+        /// </remarks>
+        [TestMethod]
+        [TestProperty(nameof(GRYLibrary.Core.Misc.TestKind), nameof(GRYLibrary.Core.Misc.TestKind.UnitTest))]
+        public void EveryCallOfAToolIsCountedTogetherWithThePointInTimeOfTheLastCall()
+        {
+            // arrange
+            string folder = CreateFolder();
+            try
+            {
+                string toolDefinitions = @"{
+                    ""tools"": [
+                        { ""tool-name"": ""repeat"", ""type"": ""python"", ""calls"": ""Repeat.py"", ""description"": ""Answers with the value it got."", ""parameters"": [ ""value"" ] },
+                        { ""tool-name"": ""interpreter"", ""type"": ""python"", ""calls"": ""Interpreter.py"", ""description"": ""Answers with its interpreter."", ""parameters"": [] }
+                    ]
+                }";
+                DateTime pointInTime = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+                Mock<ITimeService> timeService = new Mock<ITimeService>();
+                timeService.Setup(service => service.GetCurrentTimeInUTCAsDateTimeOffset()).Returns(() => new DateTimeOffset(pointInTime, TimeSpan.Zero));
+                IBusinessLogicService businessLogicService = new BusinessLogicService(CreateToolDefinitions(folder, toolDefinitions), _VirtualEnvironmentsFolder, null, null, null, null, timeService.Object);
+                businessLogicService.RunTool(UrlNamespace, "repeat", new Dictionary<string, string>() { { "value", "hello" } }, CancellationToken.None);
+                pointInTime = pointInTime.AddMinutes(1);
+
+                // act
+                Assert.ThrowsException<InvalidOperationException>(() => businessLogicService.RunTool(UrlNamespace, "repeat", new Dictionary<string, string>() { { "value", "fail" } }, CancellationToken.None));
+                IReadOnlyList<ToolCallStatistic> statistics = businessLogicService.GetToolCallStatistics();
+
+                // assert
+                Assert.AreEqual(2, statistics.Count);
+                ToolCallStatistic repeat = statistics.Single(statistic => statistic.ToolName == "repeat");
+                Assert.AreEqual(UrlNamespace, repeat.UrlNamespace);
+                Assert.AreEqual(2, repeat.AmountOfCalls);
+                Assert.AreEqual(new DateTime(2026, 1, 2, 3, 5, 5, DateTimeKind.Utc), repeat.LastCallInUTC);
+                ToolCallStatistic interpreter = statistics.Single(statistic => statistic.ToolName == "interpreter");
+                Assert.AreEqual(0, interpreter.AmountOfCalls);
+                Assert.IsNull(interpreter.LastCallInUTC);
             }
             finally
             {

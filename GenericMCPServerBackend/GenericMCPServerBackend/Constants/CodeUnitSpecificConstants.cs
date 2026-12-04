@@ -16,6 +16,12 @@ namespace GenericMCPServerBackend.Core.Constants
         /// </summary>
         internal const string ClientAdministrationRoute = GRYLibrary.Core.APIServer.Settings.Configuration.ServerConfiguration.APIRoutePrefix + "/v2/ClientAdministration";
 
+        public const string BusinessMetricsPrefix = $"{GeneralConstants.CodeUnitName}_Business";
+        public const string MetricsNameToolCalls = $"{BusinessMetricsPrefix}_ToolCalls";
+        public const string MetricsNameToolLastCall = $"{BusinessMetricsPrefix}_ToolLastCall_timestamp_seconds";
+        public const string MetricsLabelMCPServer = "mcp_server";
+        public const string MetricsLabelToolName = "tool_name";
+
         /// <summary>
         /// The route under which the mcp-server of the given namespace is available: the namespace which that server
         /// declares is the whole address, so one process can host more than one mcp-server. A MCP-client is configured
