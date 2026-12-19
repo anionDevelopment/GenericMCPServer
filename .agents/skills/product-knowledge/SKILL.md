@@ -257,8 +257,14 @@ curl -X POST http://127.0.0.1:80/GeneralTools -H "Content-Type: application/json
   The message points at the logger and not at the cause. Delete `Other/Workspace` and start again.
 - **GRYLibrary needs assemblies at runtime which this code-unit does not use itself.**
   `Microsoft.EntityFrameworkCore.Abstractions` (the xml-serializer resolves attributes of its types while loading the
-  configuration) and `prometheus-net.AspNetCore` are referenced although there is neither a database nor a
-  metrics-endpoint. Removing them makes the build succeed and the start fail with a `FileNotFoundException`.
+  configuration) is referenced although there is no database. Removing it makes the build succeed and the start fail
+  with a `FileNotFoundException`.
+- **Metrics.** `BusinessLogicService.RunTool` counts every call of a declared tool (also a failed or cancelled one)
+  together with the point in time of the last call. `BackgroundServices/MetricsService.cs` transfers these statistics
+  every minute into the prometheus-gauges of `Services/BusinessMetrics.cs`
+  (`GenericMCPServerBackend_Business_ToolCalls` and `GenericMCPServerBackend_Business_ToolLastCall_timestamp_seconds`,
+  labels `mcp_server` and `tool_name`), which `/API/Other/Maintenance/Metrics` publishes when
+  `InitialEnableEndpointMetricsValue` is true. The service runs only when the server runs for real (`--RealRun true`).
 - **The declaration and its scripts belong together.** A script is resolved relative to the file which declares it, so
   handing only the declaration to a container leaves every tool which is a script broken. Only a declaration whose
   tools are web-requests is complete on its own.

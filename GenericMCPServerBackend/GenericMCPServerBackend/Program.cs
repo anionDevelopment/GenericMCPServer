@@ -1,3 +1,4 @@
+using GenericMCPServerBackend.Core.BackgroundServices;
 using GenericMCPServerBackend.Core.Configuration;
 using GenericMCPServerBackend.Core.Constants;
 using GenericMCPServerBackend.Core.Misc;
@@ -62,6 +63,12 @@ namespace GenericMCPServerBackend.Core
         internal IGRYLog _Log;
 
         internal IHostApplicationLifetime? _HostApplicationLifetime;
+
+        /// <summary>
+        /// Periodically publishes how often the declared tools were called. It runs only when the server runs for real
+        /// (see <see cref="GRYLibrary.Core.APIServer.ExecutionModes.RunProgram"/>).
+        /// </summary>
+        internal IMetricsService? _MetricsService;
         internal APIServerConfiguration<CodeUnitSpecificConstants, CodeUnitSpecificConfiguration, CommandlineParameter>? _Constants;
 
         /// <summary>
@@ -273,6 +280,8 @@ namespace GenericMCPServerBackend.Core
                         }
                     }
                     functionalInformation.WebApplicationBuilder.Services.AddSingleton<IBusinessLogicService>(businessLogicService);
+                    functionalInformation.WebApplicationBuilder.Services.AddSingleton<IBusinessMetrics, BusinessMetrics>();
+                    functionalInformation.WebApplicationBuilder.Services.AddSingleton<IMetricsService, MetricsService>();
                     // The maintenance-route which reports the initialization-state asks this service, so it has to
                     // exist as soon as that route is enabled. It is registered under both interfaces, because the route
                     // resolves the non-generic one while the program calls the generic one to start the initialization.
@@ -327,9 +336,15 @@ namespace GenericMCPServerBackend.Core
                     this._ApplicationConfiguration = functionalInformationForWebApplication.WebApplication.Services.GetService<CodeUnitSpecificConfiguration>();
                     functionalInformationForWebApplication.RunAsync = this.RunAsync;
                     IInitializationService<CommandlineParameter> initializationService = functionalInformationForWebApplication.WebApplication.Services.GetRequiredService<IInitializationService<CommandlineParameter>>();
+                    this._MetricsService = functionalInformationForWebApplication.WebApplication.Services.GetRequiredService<IMetricsService>();
                     functionalInformationForWebApplication.PreRun = () =>
                     {
                         initializationService.Initialize(apiServerConfiguration.CommandlineParameter);
+                        this._MetricsService.StartAsync();
+                    };
+                    functionalInformationForWebApplication.PostRun = () =>
+                    {
+                        this._MetricsService.Stop().Wait();
                     };
                     // One endpoint per declared mcp-server; such an endpoint is what a MCP-client is configured with.
                     // They are mapped with their full route, because they are no controllers and therefore do not get
@@ -347,6 +362,11 @@ namespace GenericMCPServerBackend.Core
         /// <summary>
         /// Requests a graceful shutdown of the running API-server and blocks until it has fully stopped.
         /// </summary>
+        /// <remarks>
+        /// The metrics-service is stopped here and not only by the shutdown of the web-application, because a caller
+        /// which started the application asynchronously gets the control back long before that shutdown happens.
+        /// Stopping a service which was stopped already does nothing, so the two ways do not collide.
+        /// </remarks>
         internal void Stop()
         {
             GRYLibrary.Core.Misc.Utilities.AssertNotNull(this._Constants, nameof(this._Constants)).CancellationTokenSource.Cancel();
@@ -354,6 +374,7 @@ namespace GenericMCPServerBackend.Core
             {
                 Thread.Sleep(TimeSpan.FromMilliseconds(100));
             }
+            this._MetricsService?.Stop().Wait();
         }
     }
 }

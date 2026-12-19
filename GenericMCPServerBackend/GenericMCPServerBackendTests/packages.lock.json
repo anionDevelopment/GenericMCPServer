@@ -602,6 +602,7 @@
           "Swashbuckle.AspNetCore.SwaggerGen": "[10.3.1, 10.3.1]",
           "Swashbuckle.AspNetCore.SwaggerUI": "[10.3.1, 10.3.1]",
           "System.Reactive": "[6.1.0, 6.1.0]",
+          "prometheus-net": "[8.2.1, 8.2.1]",
           "prometheus-net.AspNetCore": "[8.2.1, 8.2.1]"
         }
       }
