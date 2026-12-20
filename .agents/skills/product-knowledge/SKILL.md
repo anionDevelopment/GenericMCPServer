@@ -245,9 +245,9 @@ dotnet GenericMCPServerBackend.dll Run --RealRun true
 curl -X POST http://127.0.0.1:80/GeneralTools -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
 ```
 
-  The `Accept`-header has to name both content-types: the transport answers as an event-stream, and the answer arrives
-  as a line which starts with `data: `. A non-anonymous mcp-server additionally needs
-  `-H "Authorization: Bearer <token>"`.
+The `Accept`-header has to name both content-types: the transport answers as an event-stream, and the answer arrives
+as a line which starts with `data: `. A non-anonymous mcp-server additionally needs
+`-H "Authorization: Bearer <token>"`.
 
 ## Things which are easy to get wrong
 

@@ -1,2 +1,4 @@
 [codespell]
-skip = */Other/Artifacts,*/Other/Resources/DependentCodeUnits
+skip = */Other/Artifacts,*/Other/Resources/DependentCodeUnits,*/.codespellrc
+# The character-classes for release-folders in .gitignore-files are no typos.
+ignore-regex = \[Rr\]eleases?

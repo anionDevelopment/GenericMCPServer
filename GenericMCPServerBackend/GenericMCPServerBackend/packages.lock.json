@@ -21,9 +21,9 @@
       },
       "GRYLibrary": {
         "type": "Direct",
-        "requested": "[2.1.12, 2.1.12]",
-        "resolved": "2.1.12",
-        "contentHash": "2nMfxr62zmwmEZz/MJZQyhAbCQPKUX+oKYLsWhteEYMYztLAb553M2W+P+2CamPhMYTqSreigJMJsSDrbURa5Q=="
+        "requested": "[2.1.18, 2.1.18]",
+        "resolved": "2.1.18",
+        "contentHash": "JdBxlNLzKn1hRM5/mszecknnCARvZxsGpSxCTTtoyo9s9zk6WY29/trXKzjO1/QpY18Chlmfw7Ami97uuW2tSg=="
       },
       "Microsoft.AspNetCore.Http": {
         "type": "Direct",

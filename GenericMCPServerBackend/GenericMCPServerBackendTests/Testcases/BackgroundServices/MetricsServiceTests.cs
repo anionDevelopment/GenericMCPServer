@@ -40,5 +40,29 @@ namespace GenericMCPServerBackend.Tests.Testcases.BackgroundServices
             businessMetricsMock.Verify(businessMetrics => businessMetrics.SetToolCallStatistic(notCalledTool), Times.Once);
             businessMetricsMock.VerifyNoOtherCalls();
         }
+
+        /// <remarks>
+        /// The service runs in the background, so a failure while the statistics are read must not end it.
+        /// </remarks>
+        [TestMethod]
+        [TestProperty(nameof(GRYLibrary.Core.Misc.TestKind), nameof(GRYLibrary.Core.Misc.TestKind.UnitTest))]
+        public void CalculateHealthAndMetricsDoesNotPropagateAFailureWhileReadingTheStatistics()
+        {
+            // arrange
+            Mock<IApplicationConstants<CodeUnitSpecificConstants>> constantsMock = new Mock<IApplicationConstants<CodeUnitSpecificConstants>>();
+            constantsMock.Setup(constants => constants.ExecutionMode).Returns(TestRun.Instance);
+            Mock<IServerLog> logMock = new Mock<IServerLog>();
+            logMock.Setup(log => log.Logger).Returns(new Mock<IGRYLog>().Object);
+            Mock<IBusinessLogicService> businessLogicServiceMock = new Mock<IBusinessLogicService>();
+            businessLogicServiceMock.Setup(service => service.GetToolCallStatistics()).Throws(new InvalidOperationException("statistics are not available"));
+            Mock<IBusinessMetrics> businessMetricsMock = new Mock<IBusinessMetrics>();
+            MetricsService metricsService = new MetricsService(constantsMock.Object, logMock.Object, businessLogicServiceMock.Object, businessMetricsMock.Object);
+
+            // act
+            metricsService.CalculateHealthAndMetrics();
+
+            // assert
+            businessMetricsMock.VerifyNoOtherCalls();
+        }
     }
 }

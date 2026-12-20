@@ -13,17 +13,17 @@ of their own. It contains no tool and no declaration: both are provided from out
 
 Every value is passed as an environment-variable.
 
-| Environment-variable | Meaning |
-| -------------------- | ------- |
-| `InitialDomain` | The domain the server uses in the links it generates. |
-| `InitialToolsDefinitionFilePath` | Which file declares the mcp-servers, as the whole path of that file and as the value which is written into the configuration-file the first time it is generated (default: `/Workspace/Tools/Tools.json`). It has no effect on a server which already has a configuration-file. |
-| `InitialEnableEndpointHealthCheckValue` | Whether the maintenance-health-check-route is available (default: `true`). |
-| `InitialEnableEndpointAvailabilityCheckValue` | Whether the availability-check-route is available (default: `true`). |
-| `InitialEnableEndpointInitializationStateValue` | Whether the route which states the initialization-state is available. |
-| `InitialEnableEndpointCurrentVersionValue` | Whether the version-route is available. |
-| `InitialEnableEndpointShowAllEndpointsValue` | Whether the route which lists all endpoints is available. |
-| `InitialEnableEndpointMetricsValue` | Whether the metrics-route is available. |
-| `EnforceVerbose` | Set it to `true` to get verbose logging. |
+| Environment-variable                            | Meaning                                                                                                                                                                                                                                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `InitialDomain`                                 | The domain the server uses in the links it generates.                                                                                                                                                                                                                           |
+| `InitialToolsDefinitionFilePath`                | Which file declares the mcp-servers, as the whole path of that file and as the value which is written into the configuration-file the first time it is generated (default: `/Workspace/Tools/Tools.json`). It has no effect on a server which already has a configuration-file. |
+| `InitialEnableEndpointHealthCheckValue`         | Whether the maintenance-health-check-route is available (default: `true`).                                                                                                                                                                                                      |
+| `InitialEnableEndpointAvailabilityCheckValue`   | Whether the availability-check-route is available (default: `true`).                                                                                                                                                                                                            |
+| `InitialEnableEndpointInitializationStateValue` | Whether the route which states the initialization-state is available.                                                                                                                                                                                                           |
+| `InitialEnableEndpointCurrentVersionValue`      | Whether the version-route is available.                                                                                                                                                                                                                                         |
+| `InitialEnableEndpointShowAllEndpointsValue`    | Whether the route which lists all endpoints is available.                                                                                                                                                                                                                       |
+| `InitialEnableEndpointMetricsValue`             | Whether the metrics-route is available.                                                                                                                                                                                                                                         |
+| `EnforceVerbose`                                | Set it to `true` to get verbose logging.                                                                                                                                                                                                                                        |
 
 Which file declares the mcp-servers with their tools is read from the persisted configuration-file of the server
 itself (`ToolDefinitionsFile`) and never from the environment. That value is the whole path of the file including its
@@ -55,13 +55,13 @@ starting instead of being created.
 The tools-folder is not the configuration-folder: the latter is where the server writes its own files. Everything the
 server uses lies below `/Workspace`:
 
-| Folder | What is in it | Mount it? |
-| ------ | ------------- | --------- |
-| `/Workspace/Tools` | The declaration and the scripts it names, which an administrator writes. | Yes - it is how they reach the server. |
-| `/Workspace/Configuration` | What the server writes about itself: its configuration-file and the files of its clients, roles and access-tokens. | Yes - without it every client and every access-token is gone with the container. |
-| `/Workspace/Logs` | The logs of the server. | Only to keep them beyond the life of the container. |
-| `/Workspace/Data` | The virtual environments of the python-tools, below `VirtualEnvironments`. Each of them is built when its tool is called for the first time. | Only to keep them; without it they are built again in a new container. |
-| `/Workspace/Application` | The backend itself. | No. |
+| Folder                     | What is in it                                                                                                                                | Mount it?                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `/Workspace/Tools`         | The declaration and the scripts it names, which an administrator writes.                                                                     | Yes - it is how they reach the server.                                           |
+| `/Workspace/Configuration` | What the server writes about itself: its configuration-file and the files of its clients, roles and access-tokens.                           | Yes - without it every client and every access-token is gone with the container. |
+| `/Workspace/Logs`          | The logs of the server.                                                                                                                      | Only to keep them beyond the life of the container.                              |
+| `/Workspace/Data`          | The virtual environments of the python-tools, below `VirtualEnvironments`. Each of them is built when its tool is called for the first time. | Only to keep them; without it they are built again in a new container.           |
+| `/Workspace/Application`   | The backend itself.                                                                                                                          | No.                                                                              |
 
 ## Examples
 

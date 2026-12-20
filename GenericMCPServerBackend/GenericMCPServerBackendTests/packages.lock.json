@@ -10,9 +10,9 @@
       },
       "GRYLibrary": {
         "type": "Direct",
-        "requested": "[2.1.12, 2.1.12]",
-        "resolved": "2.1.12",
-        "contentHash": "2nMfxr62zmwmEZz/MJZQyhAbCQPKUX+oKYLsWhteEYMYztLAb553M2W+P+2CamPhMYTqSreigJMJsSDrbURa5Q=="
+        "requested": "[2.1.18, 2.1.18]",
+        "resolved": "2.1.18",
+        "contentHash": "JdBxlNLzKn1hRM5/mszecknnCARvZxsGpSxCTTtoyo9s9zk6WY29/trXKzjO1/QpY18Chlmfw7Ami97uuW2tSg=="
       },
       "Microsoft.IdentityModel.Tokens": {
         "type": "Direct",
@@ -589,7 +589,7 @@
         "dependencies": {
           "CommandLineParser": "[2.9.1, 2.9.1]",
           "ExtendedXmlSerializer": "[3.10.0, 3.10.0]",
-          "GRYLibrary": "[2.1.12, 2.1.12]",
+          "GRYLibrary": "[2.1.18, 2.1.18]",
           "Microsoft.AspNetCore.Http": "[2.3.14, 2.3.14]",
           "Microsoft.EntityFrameworkCore.Abstractions": "[10.0.15, 10.0.15]",
           "Microsoft.IdentityModel.Tokens": "[8.23.0, 8.23.0]",
