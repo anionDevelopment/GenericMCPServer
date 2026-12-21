@@ -124,5 +124,4 @@ A feature whose availability changed SHALL have its `State` corrected, and it SH
 - **THEN** the state of every feature in the table is checked against the source-code and every deviating state is corrected in
   the same run
 
-
 <!-- This file is generated. Do not modify. -->

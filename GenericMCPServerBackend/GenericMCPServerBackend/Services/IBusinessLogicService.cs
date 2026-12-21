@@ -36,6 +36,13 @@ namespace GenericMCPServerBackend.Core.Services
         string RunTool(string urlNamespace, string toolName, IReadOnlyDictionary<string, string> arguments, CancellationToken cancellationToken);
 
         /// <summary>
+        /// States for every declared tool how often it was called since the server started and when that happened the
+        /// last time. Every call of a declared tool counts, regardless of whether it succeeded, failed or was cancelled.
+        /// </summary>
+        /// <returns>One statistic per declared tool, also for a tool which was not called yet.</returns>
+        IReadOnlyList<ToolCallStatistic> GetToolCallStatistics();
+
+        /// <summary>
         /// Reads the resource of the given mcp-server which is declared under the given uri.
         ///
         /// A resource takes no argument: its uri is the whole request, so what it answers is decided by the

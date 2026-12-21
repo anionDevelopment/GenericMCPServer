@@ -61,7 +61,7 @@ right now. There is exactly one of it for the whole process, and that is the poi
 
 Every declared mcp-server has one endpoint of its own, over which all messages of the protocol with it are exchanged:
 
-```
+```http
 POST /<url-namespace>
 ```
 
@@ -111,14 +111,14 @@ which belong to the server.
 }
 ```
 
-| Field | Meaning |
-| ----- | ------- |
-| `url-namespace` | The address the mcp-server is reachable under: `<domain>/<url-namespace>`. It may consist of parts of letters, digits, underscores and hyphens which are separated by `/` (for example `teamA` or `teamA/mcpserver1`). |
-| `authorized-roles` | The roles which may use this mcp-server. A client reaches it when it is in at least one of them. See [Access-tokens, clients and roles](#access-tokens-clients-and-roles). |
-| `anonymous` | Optional, `false` by default. `true` makes the mcp-server usable without an access-token; it then needs no `authorized-roles`. |
-| `tools` | The tools of this mcp-server. |
-| `resources` | The resources of this mcp-server. |
-| `prompts` | The prompts of this mcp-server. |
+| Field              | Meaning                                                                                                                                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `url-namespace`    | The address the mcp-server is reachable under: `<domain>/<url-namespace>`. It may consist of parts of letters, digits, underscores and hyphens which are separated by `/` (for example `teamA` or `teamA/mcpserver1`). |
+| `authorized-roles` | The roles which may use this mcp-server. A client reaches it when it is in at least one of them. See [Access-tokens, clients and roles](#access-tokens-clients-and-roles).                                             |
+| `anonymous`        | Optional, `false` by default. `true` makes the mcp-server usable without an access-token; it then needs no `authorized-roles`.                                                                                         |
+| `tools`            | The tools of this mcp-server.                                                                                                                                                                                          |
+| `resources`        | The resources of this mcp-server.                                                                                                                                                                                      |
+| `prompts`          | The prompts of this mcp-server.                                                                                                                                                                                        |
 
 An mcp-server which is not anonymous and states no role could be used by nobody, which is a mistake in the declaration
 and makes the server fail while starting. The same holds for a url-namespace which is declared twice, for a tool-name,
@@ -130,26 +130,26 @@ without a type and for invalid json. A file which is configured but does not exi
 
 These fields belong to every tool:
 
-| Field | Meaning |
-| ----- | ------- |
-| `tool-name` | The name under which the tool is offered. This is what the client and the model behind it see. It may consist of letters, digits, underscores and hyphens. |
-| `type` | What implements the tool: `python`, `shell` or `web-request`. It has to be declared, it is not guessed from the extension of a file. |
-| `description` | What the tool does. The model reads this to decide whether the tool fits a task, so it should describe the answer and not the implementation. |
-| `output-schema` | Optional. The shape of the answer as a json-schema, see [The answer of a tool](#the-answer-of-a-tool). A tool which states none answers with text. |
+| Field           | Meaning                                                                                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tool-name`     | The name under which the tool is offered. This is what the client and the model behind it see. It may consist of letters, digits, underscores and hyphens. |
+| `type`          | What implements the tool: `python`, `shell` or `web-request`. It has to be declared, it is not guessed from the extension of a file.                       |
+| `description`   | What the tool does. The model reads this to decide whether the tool fits a task, so it should describe the answer and not the implementation.              |
+| `output-schema` | Optional. The shape of the answer as a json-schema, see [The answer of a tool](#the-answer-of-a-tool). A tool which states none answers with text.         |
 
 The remaining fields depend on the type. A field which does not belong to the declared type is an error and not
 something which is ignored, because ignoring it would let an administrator believe in an effect which does not exist.
 
 ### Type `python`
 
-| Field | Meaning |
-| ----- | ------- |
-| `calls` | The script which implements the tool. A relative path is resolved against the folder of the tool-definitions-file, and the script has to stay inside that folder. |
-| `parameters` | The names of the parameters. Each of them is passed to the script as `--<name>=<value>`, so a name here has to be the name of an option the script accepts. |
-| `requirements` | Optional. The packages the script needs, in the notation of a requirements.txt. |
-| `credentials` | Optional. The accesses the script needs; they arrive as environment-variables. See [Credentials](#credentials). |
-| `mandatory-env-variables` | Optional. Environment-variables of the server the script needs; each has to be set. See [Environment-variables](#environment-variables). |
-| `optional-env-variables` | Optional. Environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables). |
+| Field                     | Meaning                                                                                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `calls`                   | The script which implements the tool. A relative path is resolved against the folder of the tool-definitions-file, and the script has to stay inside that folder. |
+| `parameters`              | The names of the parameters. Each of them is passed to the script as `--<name>=<value>`, so a name here has to be the name of an option the script accepts.       |
+| `requirements`            | Optional. The packages the script needs, in the notation of a requirements.txt.                                                                                   |
+| `credentials`             | Optional. The accesses the script needs; they arrive as environment-variables. See [Credentials](#credentials).                                                   |
+| `mandatory-env-variables` | Optional. Environment-variables of the server the script needs; each has to be set. See [Environment-variables](#environment-variables).                          |
+| `optional-env-variables`  | Optional. Environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables).                    |
 
 ```json
 {
@@ -183,12 +183,12 @@ data-folder; the server offers no commandline-parameter to move them somewhere e
 
 ### Type `shell`
 
-| Field | Meaning |
-| ----- | ------- |
-| `calls` | The script which implements the tool, resolved like the script of a python-tool. |
-| `parameters` | The names of the parameters. Each of them is passed to the script as `--<name>=<value>`. |
-| `mandatory-env-variables` | Optional. Environment-variables of the server the script needs; each has to be set. See [Environment-variables](#environment-variables). |
-| `optional-env-variables` | Optional. Environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables). |
+| Field                     | Meaning                                                                                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `calls`                   | The script which implements the tool, resolved like the script of a python-tool.                                                               |
+| `parameters`              | The names of the parameters. Each of them is passed to the script as `--<name>=<value>`.                                                       |
+| `mandatory-env-variables` | Optional. Environment-variables of the server the script needs; each has to be set. See [Environment-variables](#environment-variables).       |
+| `optional-env-variables`  | Optional. Environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables). |
 
 ```json
 {
@@ -222,11 +222,11 @@ A value still has to be checked before it is used - see [Security](#security).
 Such a tool implements no script at all: the client states which address it wants, and the declaration states which
 addresses the tool allows.
 
-| Field | Meaning |
-| ----- | ------- |
-| `allowed-urls` | The addresses the tool may request, as regular expressions. At least one rule has to be declared. |
-| `credentials` | Optional. The accesses the tool needs; a header refers to them. See [Credentials](#credentials). |
-| `headers` | Optional. The headers the request carries. A value may refer to a credential of this tool with `${<name>}`. |
+| Field          | Meaning                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `allowed-urls` | The addresses the tool may request, as regular expressions. At least one rule has to be declared.           |
+| `credentials`  | Optional. The accesses the tool needs; a header refers to them. See [Credentials](#credentials).            |
+| `headers`      | Optional. The headers the request carries. A value may refer to a credential of this tool with `${<name>}`. |
 
 ```json
 {
@@ -317,19 +317,19 @@ shell-script or a web-request.
 The difference to a tool is what decides the answer: **a resource takes no parameter**. Its uri is the whole request,
 so nothing which a client sends influences what it receives.
 
-| Field | Meaning |
-| ----- | ------- |
-| `uri` | The uri under which the resource is read. It is what a client sees in the list and what it sends to read the content, so it identifies the resource within its mcp-server. It has to be an absolute uri; which scheme it uses is free (`https://…`, `file:///…`, an own one like `example://…`) - except for the type `web-request`, where it is the address which is requested and therefore states `https`. |
-| `resource-name` | The name under which the resource is offered. It is what a client shows a reader, while the uri is what it reads the content by. It may consist of letters, digits, underscores and hyphens. |
-| `type` | What implements the resource: `python`, `shell` or `web-request`, declared exactly like the type of a tool. |
-| `description` | What the resource contains. |
-| `mime-type` | The type of the content, for example `text/markdown`. It is declared and not guessed from the content or from the uri, because it is what tells a client what it received. |
-| `calls` | For `python` and `shell`: the script which implements the resource, resolved like the script of a tool. |
-| `requirements` | Optional, only for `python`: the packages the script needs. |
-| `credentials` | Optional, for `python` and `web-request`: the accesses which are needed. See [Credentials](#credentials). |
-| `mandatory-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script needs. See [Environment-variables](#environment-variables). |
-| `optional-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables). |
-| `headers` | Optional, only for `web-request`: the headers the request carries. |
+| Field                     | Meaning                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `uri`                     | The uri under which the resource is read. It is what a client sees in the list and what it sends to read the content, so it identifies the resource within its mcp-server. It has to be an absolute uri; which scheme it uses is free (`https://…`, `file:///…`, an own one like `example://…`) - except for the type `web-request`, where it is the address which is requested and therefore states `https`. |
+| `resource-name`           | The name under which the resource is offered. It is what a client shows a reader, while the uri is what it reads the content by. It may consist of letters, digits, underscores and hyphens.                                                                                                                                                                                                                  |
+| `type`                    | What implements the resource: `python`, `shell` or `web-request`, declared exactly like the type of a tool.                                                                                                                                                                                                                                                                                                   |
+| `description`             | What the resource contains.                                                                                                                                                                                                                                                                                                                                                                                   |
+| `mime-type`               | The type of the content, for example `text/markdown`. It is declared and not guessed from the content or from the uri, because it is what tells a client what it received.                                                                                                                                                                                                                                    |
+| `calls`                   | For `python` and `shell`: the script which implements the resource, resolved like the script of a tool.                                                                                                                                                                                                                                                                                                       |
+| `requirements`            | Optional, only for `python`: the packages the script needs.                                                                                                                                                                                                                                                                                                                                                   |
+| `credentials`             | Optional, for `python` and `web-request`: the accesses which are needed. See [Credentials](#credentials).                                                                                                                                                                                                                                                                                                     |
+| `mandatory-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script needs. See [Environment-variables](#environment-variables).                                                                                                                                                                                                                                                                |
+| `optional-env-variables`  | Optional, for `python` and `shell`: environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables).                                                                                                                                                                                                                                      |
+| `headers`                 | Optional, only for `web-request`: the headers the request carries.                                                                                                                                                                                                                                                                                                                                            |
 
 ```json
 {
@@ -400,18 +400,18 @@ The difference to a tool is what a client does with the answer: it hands it to i
 result of something which was done. A prompt therefore takes the values of its arguments from the client, exactly
 like a tool takes the values of its parameters.
 
-| Field | Meaning |
-| ----- | ------- |
-| `prompt-name` | The name under which the prompt is offered. It is what a client asks for, so it identifies the prompt within its mcp-server. It may consist of letters, digits, underscores and hyphens. |
-| `type` | What implements the prompt: `python` or `shell`, declared exactly like the type of a tool. |
-| `description` | What the prompt is for. A client shows this to whoever chooses a prompt, so it should describe what the text asks for. |
-| `calls` | The script which writes the text of the prompt, resolved like the script of a tool. |
-| `parameters` | Optional. The names of the arguments of the prompt. Each of them is passed to the script as `--<name>=<value>`, exactly like the parameter of a tool, and each of them is offered to the client as a required one. |
-| `requirements` | Optional, only for `python`: the packages the script needs. |
-| `credentials` | Optional, only for `python`: the accesses which are needed. See [Credentials](#credentials). |
-| `mandatory-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script needs. See [Environment-variables](#environment-variables). |
-| `optional-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables). |
-| `completions` | Optional. What provides the possible values of the arguments of this prompt, keyed by the name of the argument. See [How a completion is declared](#how-a-completion-is-declared). |
+| Field                     | Meaning                                                                                                                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `prompt-name`             | The name under which the prompt is offered. It is what a client asks for, so it identifies the prompt within its mcp-server. It may consist of letters, digits, underscores and hyphens.                           |
+| `type`                    | What implements the prompt: `python` or `shell`, declared exactly like the type of a tool.                                                                                                                         |
+| `description`             | What the prompt is for. A client shows this to whoever chooses a prompt, so it should describe what the text asks for.                                                                                             |
+| `calls`                   | The script which writes the text of the prompt, resolved like the script of a tool.                                                                                                                                |
+| `parameters`              | Optional. The names of the arguments of the prompt. Each of them is passed to the script as `--<name>=<value>`, exactly like the parameter of a tool, and each of them is offered to the client as a required one. |
+| `requirements`            | Optional, only for `python`: the packages the script needs.                                                                                                                                                        |
+| `credentials`             | Optional, only for `python`: the accesses which are needed. See [Credentials](#credentials).                                                                                                                       |
+| `mandatory-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script needs. See [Environment-variables](#environment-variables).                                                                     |
+| `optional-env-variables`  | Optional, for `python` and `shell`: environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables).                                           |
+| `completions`             | Optional. What provides the possible values of the arguments of this prompt, keyed by the name of the argument. See [How a completion is declared](#how-a-completion-is-declared).                                 |
 
 ```json
 {
@@ -472,14 +472,14 @@ It is declared inside the prompt whose argument it completes, under the name of 
 that one argument and to nothing else. An argument has one completion or none: an argument without one is simply one
 whose values a client states without being offered any.
 
-| Field | Meaning |
-| ----- | ------- |
-| `type` | What implements the completion: `python` or `shell`, declared exactly like the type of a tool. |
-| `calls` | The script which writes the possible values, resolved like the script of a tool. |
-| `requirements` | Optional, only for `python`: the packages the script needs. |
-| `credentials` | Optional, only for `python`: the accesses which are needed. See [Credentials](#credentials). |
-| `mandatory-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script needs. See [Environment-variables](#environment-variables). |
-| `optional-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables). |
+| Field                     | Meaning                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `type`                    | What implements the completion: `python` or `shell`, declared exactly like the type of a tool.                                                                           |
+| `calls`                   | The script which writes the possible values, resolved like the script of a tool.                                                                                         |
+| `requirements`            | Optional, only for `python`: the packages the script needs.                                                                                                              |
+| `credentials`             | Optional, only for `python`: the accesses which are needed. See [Credentials](#credentials).                                                                             |
+| `mandatory-env-variables` | Optional, for `python` and `shell`: environment-variables of the server the script needs. See [Environment-variables](#environment-variables).                           |
+| `optional-env-variables`  | Optional, for `python` and `shell`: environment-variables of the server the script is handed if they are available. See [Environment-variables](#environment-variables). |
 
 The key under which the completion stands has to be one of the `parameters` of its prompt and may consist of letters,
 digits, underscores and hyphens; a completion for an argument which the prompt does not take would be a script nobody
@@ -543,11 +543,11 @@ What a completion does **not** offer:
 
 Who may use an mcp-server is decided by three things which are deliberately kept apart:
 
-| Where | What it states |
-| ----- | -------------- |
-| `ClientAdministrationTokens.csv` | Which clients exist and with which token each of them administrates itself. |
-| `Roles.csv` and `RoleAssignments.csv` | Which roles exist and which client is in which of them. |
-| The declaration of an mcp-server | Which roles may use that mcp-server (`authorized-roles`). |
+| Where                                 | What it states                                                              |
+| ------------------------------------- | --------------------------------------------------------------------------- |
+| `ClientAdministrationTokens.csv`      | Which clients exist and with which token each of them administrates itself. |
+| `Roles.csv` and `RoleAssignments.csv` | Which roles exist and which client is in which of them.                     |
+| The declaration of an mcp-server      | Which roles may use that mcp-server (`authorized-roles`).                   |
 
 A client reaches an mcp-server when its access-token is valid and it is in at least one of the roles which that
 mcp-server declares. What a role may do and who is in that role are therefore two decisions in two places, which are
@@ -572,19 +572,19 @@ it.
 
 Every one of these routes needs the header `X-Admin-Token` with that token.
 
-| Route | What it does |
-| ----- | ------------ |
-| `GET /API/v2/Admin/Clients` | The clients with their roles and the amount of their access-tokens. |
-| `POST /API/v2/Admin/Clients/<client>` | Creates a client and answers with its client-administration-token. |
+| Route                                                     | What it does                                                                                                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /API/v2/Admin/Clients`                               | The clients with their roles and the amount of their access-tokens.                                                                                                      |
+| `POST /API/v2/Admin/Clients/<client>`                     | Creates a client and answers with its client-administration-token.                                                                                                       |
 | `POST /API/v2/Admin/Clients/<client>/AdministrationToken` | Creates a new client-administration-token for that client and answers with it. The previous one stops working at once; the access-tokens of the client stay as they are. |
-| `DELETE /API/v2/Admin/Clients/<client>` | Removes the client together with its access-tokens and its roles. |
-| `GET /API/v2/Admin/Roles` | The roles which exist. |
-| `POST /API/v2/Admin/Roles/<role>` | Creates a role. |
-| `DELETE /API/v2/Admin/Roles/<role>` | Removes the role and every assignment of it. |
-| `POST /API/v2/Admin/Clients/<client>/Roles/<role>` | Puts the client into the role. |
-| `DELETE /API/v2/Admin/Clients/<client>/Roles/<role>` | Removes the client from the role. |
+| `DELETE /API/v2/Admin/Clients/<client>`                   | Removes the client together with its access-tokens and its roles.                                                                                                        |
+| `GET /API/v2/Admin/Roles`                                 | The roles which exist.                                                                                                                                                   |
+| `POST /API/v2/Admin/Roles/<role>`                         | Creates a role.                                                                                                                                                          |
+| `DELETE /API/v2/Admin/Roles/<role>`                       | Removes the role and every assignment of it.                                                                                                                             |
+| `POST /API/v2/Admin/Clients/<client>/Roles/<role>`        | Puts the client into the role.                                                                                                                                           |
+| `DELETE /API/v2/Admin/Clients/<client>/Roles/<role>`      | Removes the client from the role.                                                                                                                                        |
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/API/v2/Admin/Clients/team-a -H "X-Admin-Token: <admin-token>"
 ```
 
@@ -596,13 +596,13 @@ handed to whoever runs that client.
 Every one of these routes needs the header `X-Client-Administration-Token`. Which client is calling follows from that
 token, so a client can only ever see and change its own access-tokens - it can not even name another one.
 
-| Route | What it does |
-| ----- | ------------ |
-| `GET /API/v2/ClientAdministration/AccessTokens` | The own access-tokens, with their hash and their end. |
-| `POST /API/v2/ClientAdministration/AccessTokens?validForDays=90` | Creates an access-token and answers with it. |
-| `DELETE /API/v2/ClientAdministration/AccessTokens/<hash>` | Removes one of the own access-tokens. |
+| Route                                                            | What it does                                          |
+| ---------------------------------------------------------------- | ----------------------------------------------------- |
+| `GET /API/v2/ClientAdministration/AccessTokens`                  | The own access-tokens, with their hash and their end. |
+| `POST /API/v2/ClientAdministration/AccessTokens?validForDays=90` | Creates an access-token and answers with it.          |
+| `DELETE /API/v2/ClientAdministration/AccessTokens/<hash>`        | Removes one of the own access-tokens.                 |
 
-```
+```bash
 curl -X POST "http://127.0.0.1:8080/API/v2/ClientAdministration/AccessTokens?validForDays=90" -H "X-Client-Administration-Token: <client-administration-token>"
 ```
 
@@ -614,7 +614,7 @@ curl -X POST "http://127.0.0.1:8080/API/v2/ClientAdministration/AccessTokens?val
 
 The client sends its access-token to an mcp-server as a header:
 
-```
+```http
 Authorization: Bearer <access-token>
 ```
 
@@ -855,7 +855,7 @@ where the changelog of a pypi-package stands and the metadata of a pypi-package)
 
 With the Claude-CLI:
 
-```
+```bash
 claude mcp add --transport http --scope user developertools http://127.0.0.1:8080/DeveloperTools --header "Authorization: Bearer <access-token>"
 ```
 
@@ -866,37 +866,37 @@ content-types.
 
 Which tools an mcp-server offers (this one is anonymous, so it needs no token):
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/GeneralTools -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
 ```
 
 Calling a **shell**-tool (this one takes no argument):
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/GeneralTools -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"get_current_utc_time\",\"arguments\":{}}}"
 ```
 
 Calling a **python**-tool of an mcp-server which needs a token:
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/Security -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer <access-token>" -d "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"get_cve_details\",\"arguments\":{\"cve-identifier\":\"CVE-2021-44228\"}}}"
 ```
 
 Calling a **web-request**-tool - the address is the argument, and it carries no protocol:
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/DeveloperTools -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer <access-token>" -d "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"research\",\"arguments\":{\"url\":\"stackoverflow.com/questions/11227809\"}}}"
 ```
 
 An answer looks like this (the result of the tool is the text of its content):
 
-```
+```text
 data: {"result":{"content":[{"type":"text","text":"2026-08-20T09:12:44Z"}],"isError":false},"id":2,"jsonrpc":"2.0"}
 ```
 
 A call which failed answers with the status-code 502 and states the reason:
 
-```
+```text
 data: {"result":{"content":[{"type":"text","text":"The tool \"research\" does not allow a request to \"example.com/\". A tool allows exactly the addresses which the rules of its declaration match."}],"isError":true},"id":4,"jsonrpc":"2.0"}
 ```
 
@@ -904,51 +904,51 @@ A request which may not reach the mcp-server at all answers with the status-code
 
 Which **resources** an mcp-server offers, and reading one of them by its uri:
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/Security -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer <access-token>" -d "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"resources/list\"}"
 curl -X POST http://127.0.0.1:8080/Security -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer <access-token>" -d "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"resources/read\",\"params\":{\"uri\":\"handbook://security/incident-response\"}}"
 ```
 
 The answer of a read contains the content together with the uri it was read by and the declared type of the content:
 
-```
+```text
 data: {"result":{"contents":[{"uri":"handbook://security/incident-response","mimeType":"text/markdown","text":"# Incident-response\n..."}]},"id":6,"jsonrpc":"2.0"}
 ```
 
 A read which did not work answers with an error instead of a result:
 
-```
+```text
 data: {"error":{"code":-32603,"message":"The resource \"incident_response_handbook\" failed (exit-code 1): the document does not exist"},"id":6,"jsonrpc":"2.0"}
 ```
 
 Which **prompts** an mcp-server offers, and asking for one of them by its name:
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/Security -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer <access-token>" -d "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"prompts/list\"}"
 curl -X POST http://127.0.0.1:8080/Security -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer <access-token>" -d "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"prompts/get\",\"params\":{\"name\":\"review_a_finding\",\"arguments\":{\"component\":\"the login-service\"}}}"
 ```
 
 The answer contains the text which the script wrote, as one message of the role `user`:
 
-```
+```text
 data: {"result":{"description":"Asks for a review of a security-finding in a stated component.","messages":[{"role":"user","content":{"type":"text","text":"Review the finding in the login-service and state whether it is reachable."}}]},"id":8,"jsonrpc":"2.0"}
 ```
 
 A prompt which could not be built answers with an error instead of a result, exactly like a failed read:
 
-```
+```text
 data: {"error":{"code":-32603,"message":"The prompt \"review_a_finding\" failed (exit-code 1): the component is unknown"},"id":8,"jsonrpc":"2.0"}
 ```
 
 Which values an **argument of a prompt** can have, for the value which was entered so far:
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/Security -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer <access-token>" -d "{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"completion/complete\",\"params\":{\"ref\":{\"type\":\"ref/prompt\",\"name\":\"review_a_finding\"},\"argument\":{\"name\":\"component\",\"value\":\"b\"}}}"
 ```
 
 The answer contains the values which the script wrote, together with how many of them there are:
 
-```
+```text
 data: {"result":{"completion":{"values":["backend"],"total":1,"hasMore":false}},"id":9,"jsonrpc":"2.0"}
 ```
 
@@ -958,21 +958,21 @@ are possible" is a question a client may ask about every argument.
 **Cancelling** a tool-call which is still running - sent while the call above is still waiting for its answer, with the
 id of that call:
 
-```
+```bash
 curl -X POST http://127.0.0.1:8080/DeveloperTools -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "Authorization: Bearer <access-token>" -d "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":4,\"reason\":\"the user cancelled it\"}}"
 ```
 
 A notification is answered with nothing, so only the call itself answers - with the reason and with the status-code of
 a normal answer, because nothing failed:
 
-```
+```text
 data: {"result":{"content":[{"type":"text","text":"The call of the tool \"research\" was cancelled by the client."}],"isError":true},"id":4,"jsonrpc":"2.0"}
 ```
 
 Every script can also be called on its own, which is the fastest way to check what a tool, a resource, a prompt or a
 completion answers:
 
-```
+```bash
 python GetCVEDetails.py --cve-identifier=CVE-2021-44228
 python ReadHandbook.py --uri=handbook://security/incident-response
 python BuildReviewPrompt.py --component="the login-service"

@@ -77,7 +77,7 @@ date -u +%Y-%m-%dT%H:%M:%SZ
 
 Save this files in a folder structure like this:
 
-```
+```text
 docker-compose.yml
 Tools/
     GetCurrentUTCTime.sh
@@ -335,6 +335,24 @@ The official image already ships one (it installs `python3`), so nothing has to 
 Only if you run GenericMCPServer outside of that image you have to make sure that the interpreter is available: `python3` on a linux- or mac-system, `python` on a windows-system.
 
 Every tool-call is logged: the exact invocation and the output are appended to `<tool-name>.log` in the log-folder (the `Logs`-folder which is mounted in the example above), so that you can see afterwards what a tool was called with and what it answered.
+
+## Metrics
+
+GenericMCPServer can publish metrics in the Prometheus-format under `/API/Other/Maintenance/Metrics`.
+This route is disabled by default; set the environment-variable `InitialEnableEndpointMetricsValue` to `true` to enable it.
+
+Besides the general metrics of the server, the following metrics state how the declared tools are used:
+
+| Metric                                                            | Description                                                                                                                   |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `GenericMCPServerBackend_Business_ToolCalls`                      | Amount of calls of a declared tool since the server started. Every call counts, also a failed or cancelled one.               |
+| `GenericMCPServerBackend_Business_ToolLastCall_timestamp_seconds` | Point in time of the last call of a declared tool as unix-timestamp in seconds. A tool which was not called yet has no value. |
+
+Both metrics have the labels `mcp_server` (the `url-namespace` of the MCP-server) and `tool_name`.
+They are updated about once per minute, so a call can appear with a delay of about one minute.
+
+Important: The metrics-route requires no token, and the labels contain the names of all MCP-servers and tools, also of the non-anonymous ones.
+So enable the metrics-route only if the route is not reachable for untrusted clients, for example by blocking it in the reverse-proxy.
 
 ## Security hints
 

@@ -71,7 +71,7 @@ namespace GenericMCPServerBackend.Core.Controller
         /// removed.
         ///
         /// <example>
-        /// curl -X POST "http://127.0.0.1:8080/API/v1/ClientAdministration/AccessTokens?validForDays=90" -H
+        /// curl -X POST "http://127.0.0.1:8080/API/v2/ClientAdministration/AccessTokens?validForDays=90" -H
         /// "X-Client-Administration-Token: &lt;client-administration-token&gt;"
         /// </example>
         /// </remarks>
@@ -101,7 +101,7 @@ namespace GenericMCPServerBackend.Core.Controller
         /// contains.
         ///
         /// <example>
-        /// curl -X DELETE "http://127.0.0.1:8080/API/v1/ClientAdministration/AccessTokens/&lt;hash&gt;" -H
+        /// curl -X DELETE "http://127.0.0.1:8080/API/v2/ClientAdministration/AccessTokens/&lt;hash&gt;" -H
         /// "X-Client-Administration-Token: &lt;client-administration-token&gt;"
         /// </example>
         /// </summary>

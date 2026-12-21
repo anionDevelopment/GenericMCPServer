@@ -18,7 +18,7 @@ Recommended IDE: [Visual Studio](https://visualstudio.microsoft.com/) or [Visual
 
 ## Run it locally
 
-```
+```bash
 dotnet run --project GenericMCPServerBackend -- Run --RealRun true
 ```
 

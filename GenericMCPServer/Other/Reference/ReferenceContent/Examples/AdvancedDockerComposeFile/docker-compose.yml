@@ -2,7 +2,7 @@ name: 'genericmcpserver_advanced_example'
 
 services:
   genericmcpserver:
-    image: genericmcpserver:2.1.0
+    image: genericmcpserver:2.1.1
     container_name: 'genericmcpserver'
     environment:
       EnforceVerbose: 'true'
